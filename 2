@@ -1,0 +1,40 @@
+Program :02
+Consider a Scenario where a person visits a supermarket for shopping. He
+purchases various items in different sections such as clothing, gaming,
+grocery, stationary. Write an OpenMP program to process his bill parallelly in
+each section and display the final amount to be paid. (Sum of elements
+parallelly).
+
+#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+// Arrays representing item prices in each section
+double clothing[] = {1200.5, 799.0, 450.0}; // 3 items
+double gaming[] = {3000.0, 1500.0}; // 2 items
+double grocery[] = {250.5, 130.75, 90.0, 60.25}; // 4 items
+double stationary[] = {45.5, 99.0}; // 2 items
+// Sizes
+int n_clothing = sizeof(clothing)/sizeof(clothing[0]);
+int n_gaming = sizeof(gaming)/sizeof(gaming[0]);
+int n_grocery = sizeof(grocery)/sizeof(grocery[0]);
+int n_stationary = sizeof(stationary)/sizeof(stationary[0]);
+double total = 0.0;
+// Parallel computation using OpenMP reduction
+#pragma omp parallel for reduction(+:total)
+for (int i = 0; i &lt; n_clothing; i++)
+total += clothing[i];
+#pragma omp parallel for reduction(+:total)
+for (int i = 0; i &lt; n_gaming; i++)
+total += gaming[i];
+#pragma omp parallel for reduction(+:total)
+for (int i = 0; i &lt; n_grocery; i++)
+
+total += grocery[i];
+#pragma omp parallel for reduction(+:total)
+for (int i = 0; i &lt; n_stationary; i++)
+total += stationary[i];
+
+// Print the final bill
+printf(&quot;Final Bill Amount: ₹%.2lf\n&quot;, total);
+return 0;
+}
