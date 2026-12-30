@@ -1,0 +1,39 @@
+Program : 03
+Consider a Person named X on the earth; to find his accurate position on the globe we require
+the value of Pi. Write a program to compute the value of pi function by Numerical Integration
+using OpenMP PARALLEL section.
+#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+long num_steps = 100000000; // Higher value gives better accuracy
+double step = 1.0 / (double)num_steps;
+double pi = 0.0;
+// Partial sums by sections
+double sum1 = 0.0, sum2 = 0.0;
+double start_time = omp_get_wtime();
+#pragma omp parallel sections
+{
+#pragma omp section
+{
+for (long i = 0; i &lt; num_steps/2; i++)
+{
+double x = (i + 0.5) * step;
+sum1 += 4.0 / (1.0 + x * x);
+}
+}
+
+#pragma omp section
+{
+for (long i = num_steps/2; i &lt; num_steps; i++)
+{
+double x = (i + 0.5) * step;
+sum2 += 4.0 / (1.0 + x * x);
+}
+}
+}
+pi = step * (sum1 + sum2);
+double end_time = omp_get_wtime();
+printf(&quot;Computed Pi = %.15f\n&quot;, pi);
+printf(&quot;Execution Time = %f seconds\n&quot;, end_time - start_time);
+return 0;
+}
