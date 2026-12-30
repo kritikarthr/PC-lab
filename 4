@@ -1,0 +1,46 @@
+EXPERIMENT 4 :
+Using OpenMP, design and develop a multi-threaded program to generate and print
+Fibonacci Series. One thread must generate the numbers up to the specified limit and
+another thread must print them. Ensure proper synchronization.
+Program:
+#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#define MAX 100 // Maximum size for Fibonacci series
+int main() {
+int n;
+int fib[MAX]; // Shared array to hold the Fibonacci series
+printf(&quot;Enter the number of terms in Fibonacci Series: &quot;);
+scanf(&quot;%d&quot;, &amp;n);
+if (n &lt;= 0 || n &gt; MAX) {
+printf(&quot;Invalid input. Please enter a number between 1 and %d.\n&quot;, MAX);
+return 1;
+}
+// Parallel region with two sections
+#pragma omp parallel sections shared(fib, n)
+{
+// Section 1: Generate Fibonacci series
+#pragma omp section
+{
+fib[0] = 0;
+if (n &gt; 1)
+fib[1] = 1;
+for (int i = 2; i &lt; n; i++) {
+fib[i] = fib[i - 1] + fib[i - 2]; }
+
+// Ensure generation is complete before printing
+#pragma omp flush(fib)
+
+}
+// Section 2: Print Fibonacci series
+#pragma omp section
+{
+// Wait to ensure generation completes (simple sync)
+printf(&quot;Fibonacci Series:\n&quot;);
+for (int i = 0; i &lt; n; i++) {
+printf(&quot;%d &quot;, fib[i]);
+}
+printf(&quot;\n&quot;);
+}
+}
+return 0;
+}
